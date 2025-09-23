@@ -30,6 +30,7 @@ module.exports.verfiyToken = async (req, res, next) => {
   }
   try {
     const userInfo = await verfiy(token, JWT_SECRET)
+    req.user = userInfo
     next()
   } catch (err) {
     res.status(402).json({msg: '无效的token'})

@@ -1,3 +1,7 @@
+const fs = require('fs')
+const { promisify } = require('util')
+const rename = promisify(fs.rename)
+
 const { User } = require('../model/index')
 const { createToken } = require('../util/jwt')
 
@@ -36,11 +40,29 @@ exports.login = async (req, res) => {
 }
 
 exports.list = async (req, res) => {
-  console.log(req.body)
-  res.send('/user-list')
+  res.send(req.user)
+}
+
+exports.update = async (req, res) => {
+  const updateData = await User.findByIdAndUpdate(req.user._id, req.body, { new: true })
+  res.send(updateData)
+}
+
+exports.headimg = async (req, res) => {
+  const file = req.file;
+  const fileArr = file.originalname.split('.');
+  const fileType = fileArr[fileArr.length - 1]
+  try {
+    await rename(
+      './public/' + file.filename,
+      './public/' + file.filename + '.' + fileType
+    )
+    res.status(201).json({msg: '上传成功', filepath: file.filename + '.' + fileType})
+  } catch (error) {
+    res.status(500).json({err: error})
+  }
 }
 
 exports.delete = async (req, res) => {
-  console.log(req.method)
   res.send('/user-delete')
 }

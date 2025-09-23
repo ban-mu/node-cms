@@ -1,4 +1,5 @@
 const { body } = require('express-validator')
+const { User } = require('../../model/index')
 
 const validate = require('./errorBack')
 
@@ -13,4 +14,15 @@ module.exports.login = validate([
     .notEmpty().withMessage('邮箱不能为空').bail(),
   body('password')
     .notEmpty().withMessage('密码不能为空').bail()
+])
+
+module.exports.update = validate([
+  body('email')
+    .notEmpty().withMessage('邮箱不能为空').bail()
+    .custom(async val => {
+      const emailValidate = await User.findOne({ email: val })
+      if (emailValidate) {
+        return Promise.reject('邮箱已经被注册')
+      }
+    }).bail(),
 ])
